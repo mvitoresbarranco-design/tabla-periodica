@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica de factores de conversión</title>
+<style>
+:root{--blue:#2457a7;--light:#eef4ff;--green:#16834a;--red:#c43d3d;--ink:#1f2937;--muted:#64748b}
+*{box-sizing:border-box} body{margin:0;background:#f4f6fa;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+main{max-width:900px;margin:28px auto;padding:0 16px}
+header{background:#173f78;color:white;padding:25px 28px;border-radius:18px 18px 0 0}
+h1{margin:0 0 8px;font-size:clamp(25px,4vw,34px)} header p{margin:0;color:#e4edff}
+.panel{background:white;padding:24px 28px;border-radius:0 0 18px 18px;box-shadow:0 8px 25px #1e293b12}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.pill{background:var(--light);color:var(--blue);padding:8px 12px;border-radius:30px;font-weight:700;font-size:14px}
+.track{height:10px;background:#e8edf5;border-radius:20px;overflow:hidden;margin:12px 0 24px}.bar{height:100%;width:0;background:#3a8bdb;transition:width .25s}
+h2{font-size:21px;margin:0 0 12px}.task{font-size:clamp(23px,3.8vw,34px);font-weight:700;text-align:center;background:#f7f9fc;border:1px solid #e3eaf3;border-radius:14px;padding:24px 16px;margin:18px 0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.task .factor{display:inline-flex;flex-direction:column;align-items:stretch;gap:5px;width:clamp(130px,18vw,180px);vertical-align:middle}.task .factor input{width:100%;min-width:0;height:58px;padding:7px 5px;text-align:center;font-size:19px;font-weight:400;background:white;border:2px solid #cbd5e1;border-radius:12px}.task .factor .line{height:3px;background:#334155}.task .factor-times{font-size:25px}.task .initial-frac{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:.92em;white-space:nowrap;margin:0 3px}.task .initial-frac .num{border-bottom:3px solid currentColor;padding:0 9px 5px}.task .initial-frac .den{padding:5px 9px 0}.task .equals{margin:0 2px}.task .answer-entry{width:88px;height:58px;padding:5px;text-align:center;font-size:25px;font-weight:700;border:2px solid #64748b;border-radius:9px;background:white}.task input.correct{border-color:#16834a;background:#e8f7ed}.task input.incorrect{border-color:#c43d3d;background:#fff0f0}.instruction{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#e9eef6;color:#243247}.green{background:#e3f5ea;color:#126b3c}button:disabled{opacity:.45;cursor:not-allowed}.feedback{margin-top:16px;padding:14px;border-radius:10px;display:none;line-height:1.5}.feedback.ok{display:block;background:#e8f7ed;color:#145c35}.feedback.no{display:block;background:#fff0f0;color:#9e2525}.solution{display:none;margin-top:14px;padding:16px;background:#f7f9fc;border-left:4px solid #7b9ac8;border-radius:8px;line-height:1.9}.solution .worked{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:clamp(19px,3vw,26px);font-weight:700;margin:8px 0}.solution .frac{display:inline-flex;flex-direction:column;text-align:center;line-height:1.2;white-space:nowrap;font-size:.9em;font-weight:500}.solution .frac .num{border-bottom:2px solid currentColor;padding:0 6px 4px}.solution .frac .den{padding:4px 6px 0}.solution-note{font-size:14px;color:var(--muted);margin:8px 0 0}@media(max-width:600px){.panel{padding:20px 16px}header{padding:22px 18px}.task{gap:7px;padding:20px 8px}.task .factor{width:118px}.task .factor input{height:52px;font-size:16px}.task .answer-entry{width:72px;height:52px;font-size:21px}}
+.student-data{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:0 0 20px;padding:16px;background:#f7f9fc;border:1px solid #e3eaf3;border-radius:12px}
+.student-data label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;color:#334155}
+.student-data input{width:100%;padding:11px 12px;border:2px solid #cbd5e1;border-radius:9px;font-size:16px;background:white;color:var(--ink)}
+.completion{display:none;margin-top:20px;padding:18px;background:#f7f9fc;border:1px solid #dfe7f1;border-radius:12px}
+.completion h2{margin-bottom:8px}.completion p{line-height:1.5}.send-status{font-size:14px;margin:12px 0 0;line-height:1.4}
+@media(max-width:600px){.student-data{grid-template-columns:1fr}}
+footer{color:var(--muted);font-size:12px;text-align:center;margin:16px}
+@media(max-width:600px){.panel{padding:20px 16px}header{padding:22px 18px}}
+
+.frac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.15;margin:0 4px;white-space:nowrap;font-size:.95em}
+.frac .num{border-bottom:1.5px solid currentColor;padding:0 4px 3px}
+.frac .den{padding:3px 4px 0}
+.blank-frac{min-width:52px}
+.blank-frac .num,.blank-frac .den{font-size:1.15em}
+.answer-square{display:inline-block;min-width:46px;text-align:center;border:1.5px solid #64748b;border-radius:5px;padding:0 7px}
+
+
+.factor-work{background:#f7f9fc;border:1px solid #dfe7f1;border-radius:12px;padding:16px;margin:16px 0}
+.factor-title{font-weight:700;margin-bottom:12px}
+.factor-slots{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.factor{display:inline-flex;flex-direction:column;align-items:stretch;gap:5px;min-width:145px}
+.factor input{width:100%;padding:9px 7px;text-align:center;font-size:15px}
+.factor .line{height:2px;background:#334155;margin:1px 0}
+.factor-times{font-size:22px;font-weight:700}
+.factor input.correct{border-color:#16834a;background:#e8f7ed}
+.factor input.incorrect{border-color:#c43d3d;background:#fff0f0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Factores de conversión</h1>
+<p>Practica cómo cambiar de unidades paso a paso.</p>
+</header>
+<section class="panel">
+<div class="top">
+<span class="pill" id="level">Nivel 1 · Longitud y masa</span>
+<span class="pill" id="counter">Ejercicio 1 de 12</span>
+<span class="pill" id="score">Aciertos: 0</span>
+</div>
+<div class="track"><div class="bar" id="bar"></div></div>
+<div class="student-data">
+  <label for="student-name">Nombre y apellidos
+    <input id="student-name" type="text" autocomplete="name" placeholder="Escribe tu nombre">
+  </label>
+  <label for="student-group">Grupo
+    <input id="student-group" type="text" placeholder="Ej. 2.º A">
+  </label>
+</div>
+<h2>Convierte la siguiente cantidad</h2>
+<div class="task" id="task">3,5 km = □ m</div>
+<p class="instruction">Completa los numeradores, los denominadores y el resultado final. Escribe las unidades en los factores y solo el número en el resultado.</p>
+<div class="actions">
+<button class="primary" id="check">Comprobar</button>
+<button class="secondary" id="next" disabled>Siguiente →</button>
+<button class="green" id="restart">Reiniciar</button>
+</div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="solution" id="solution"></div>
+<div class="completion" id="completion">
+  <h2>¡Actividad completada!</h2>
+  <p id="completion-summary"></p>
+  <button class="primary" id="send-results">Enviar respuestas al profesor</button>
+  <p class="send-status" id="send-status" aria-live="polite"></p>
+</div>
+<iframe name="submission-frame" title="Envío de resultados" style="display:none"></iframe>
+</section>
+<footer>Actividad de Física y Química · 2.º ESO</footer>
+</main>
+<script>
+const exercises = [
+ {level:"Nivel 1 · Longitud y masa",q:"3,5 km = □ m",factors:[{num:"1000 m",den:"1 km"}],a:3500,u:"m",steps:"3,5 km × (1000 m / 1 km) = 3500 m"},
+ {level:"Nivel 1 · Longitud y masa",q:"450 cm = □ m",factors:[{num:"1 m",den:"100 cm"}],a:4.5,u:"m",steps:"450 cm × (1 m / 100 cm) = 4,5 m"},
+ {level:"Nivel 1 · Longitud y masa",q:"0,072 kg = □ g",factors:[{num:"1000 g",den:"1 kg"}],a:72,u:"g",steps:"0,072 kg × (1000 g / 1 kg) = 72 g"},
+ {level:"Nivel 1 · Longitud y masa",q:"8500 mg = □ g",factors:[{num:"1 g",den:"1000 mg"}],a:8.5,u:"g",steps:"8500 mg × (1 g / 1000 mg) = 8,5 g"},
+ {level:"Nivel 2 · Tiempo y volumen",q:"2,5 h = □ min",factors:[{num:"60 min",den:"1 h"}],a:150,u:"min",steps:"2,5 h × (60 min / 1 h) = 150 min"},
+ {level:"Nivel 2 · Tiempo y volumen",q:"720 s = □ min",factors:[{num:"1 min",den:"60 s"}],a:12,u:"min",steps:"720 s × (1 min / 60 s) = 12 min"},
+ {level:"Nivel 2 · Tiempo y volumen",q:"1,8 L = □ mL",factors:[{num:"1000 mL",den:"1 L"}],a:1800,u:"mL",steps:"1,8 L × (1000 mL / 1 L) = 1800 mL"},
+ {level:"Nivel 2 · Tiempo y volumen",q:"350 mL = □ L",factors:[{num:"1 L",den:"1000 mL"}],a:0.35,u:"L",steps:"350 mL × (1 L / 1000 mL) = 0,35 L"},
+ {level:"Nivel 3 · Conversiones encadenadas",q:"72 km/h = □ m/s",start:{num:"72 km",den:"1 h"},factors:[{num:"1000 m",den:"1 km"},{num:"1 h",den:"3600 s"}],a:20,u:"m/s",steps:"72 km/h × (1000 m / 1 km) × (1 h / 3600 s) = 20 m/s"},
+ {level:"Nivel 3 · Conversiones encadenadas",q:"5 m/s = □ km/h",start:{num:"5 m",den:"1 s"},factors:[{num:"1 km",den:"1000 m"},{num:"3600 s",den:"1 h"}],a:18,u:"km/h",steps:"5 m/s × (1 km / 1000 m) × (3600 s / 1 h) = 18 km/h"},
+ {level:"Nivel 3 · Conversiones encadenadas",q:"1,2 g/cm³ = □ kg/m³",start:{num:"1,2 g",den:"1 cm³"},factors:[{num:"1 kg",den:"1000 g"},{num:"1 000 000 cm³",den:"1 m³"}],a:1200,u:"kg/m³",steps:"1,2 g/cm³ × (1 kg / 1000 g) × (1 000 000 cm³ / 1 m³) = 1200 kg/m³"},
+ {level:"Nivel 3 · Conversiones encadenadas",q:"2500 kg/m³ = □ g/cm³",start:{num:"2500 kg",den:"1 m³"},factors:[{num:"1000 g",den:"1 kg"},{num:"1 m³",den:"1 000 000 cm³"}],a:2.5,u:"g/cm³",steps:"2500 kg/m³ × (1000 g / 1 kg) × (1 m³ / 1 000 000 cm³) = 2,5 g/cm³"}
+];
+let order=[],index=0,score=0,done=false,results=[],submitted=false;
+const $=id=>document.getElementById(id);
+function shuffle(){order=[...exercises.keys()];for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}
+function normaliseText(value){return value.toLowerCase().replace(/\s+/g,'').replace(/³/g,'3').replace(/²/g,'2').replace(/,/g,'.')}
+function formatNumber(value){return value.toLocaleString('es-ES',{maximumFractionDigits:10,useGrouping:false})}
+function render(){
+ const e=exercises[order[index]];done=false;
+ $('level').textContent=e.level;$('counter').textContent=`Ejercicio ${index+1} de ${order.length}`;
+ $('score').textContent=`Aciertos: ${score}`;$('bar').style.width=`${index/order.length*100}%`;
+ const [cantidad,resultado]=e.q.split(' = ');
+ const unidadResultado=resultado.replace('□','').trim();
+ const factoresHTML=e.factors.map((f,i)=>`<span class="factor" data-factor="${i}"><input type="text" class="factor-num" aria-label="Numerador del factor ${i+1}" autocomplete="off"><span class="line"></span><input type="text" class="factor-den" aria-label="Denominador del factor ${i+1}" autocomplete="off"></span>`).join('<span class="factor-times" aria-hidden="true">×</span>');
+ const cantidadHTML=e.start?`<span class="initial-frac"><span class="num">${e.start.num}</span><span class="den">${e.start.den}</span></span>`:`<span>${cantidad}</span>`;
+ $('task').innerHTML=`${cantidadHTML}<span>×</span>${factoresHTML}<span class="equals">=</span><input id="final-answer" class="answer-entry" type="text" inputmode="decimal" aria-label="Resultado final" autocomplete="off"><span>${unidadResultado}</span>`;
+ $('feedback').className='feedback';$('feedback').textContent='';$('solution').style.display='none';$('solution').innerHTML='';$('completion').style.display='none';
+ $('check').disabled=false;$('next').disabled=true;
+ $('task').querySelector('.factor-num').focus();
+}
+function parseAnswer(value){return Number(value.trim().replace(/\s/g,'').replace(',','.'))}
+function showSolution(e){
+ const [cantidad]=e.q.split(' = ');
+ const fractions=e.factors.map(f=>`<span class="factor-times">×</span><span class="frac"><span class="num">${f.num}</span><span class="den">${f.den}</span></span>`).join('');
+ const cantidadHTML=e.start?`<span class="frac"><span class="num">${e.start.num}</span><span class="den">${e.start.den}</span></span>`:`<span>${cantidad}</span>`;
+ $('solution').innerHTML=`<strong>Procedimiento correcto:</strong><div class="worked">${cantidadHTML}${fractions}<span>=</span><span>${formatNumber(e.a)} ${e.u}</span></div><p class="solution-note">Fíjate en cómo se simplifican las unidades para obtener la unidad que se pide.</p>`;
+ $('solution').style.display='block';
+}
+$('check').onclick=()=>{
+ if(done)return;
+ const e=exercises[order[index]];
+ const factorNodes=[...$('task').querySelectorAll('.factor')];
+ const answerNode=$('final-answer');
+ const allInputs=[...$('task').querySelectorAll('input')];
+ if(allInputs.some(input=>!input.value.trim())){
+  $('feedback').className='feedback no';$('feedback').textContent='Completa todas las casillas: numeradores, denominadores y resultado final.';return;
+ }
+ let factorCorrect=true;
+ factorNodes.forEach((node,i)=>{
+  const num=node.querySelector('.factor-num'),den=node.querySelector('.factor-den');
+  const numOK=normaliseText(num.value)===normaliseText(e.factors[i].num);
+  const denOK=normaliseText(den.value)===normaliseText(e.factors[i].den);
+  num.classList.toggle('correct',numOK);num.classList.toggle('incorrect',!numOK);
+  den.classList.toggle('correct',denOK);den.classList.toggle('incorrect',!denOK);
+  if(!numOK||!denOK)factorCorrect=false;
+ });
+ const value=parseAnswer(answerNode.value);
+ const answerCorrect=Number.isFinite(value)&&Math.abs(value-e.a)<Math.max(1e-9,Math.abs(e.a)*1e-6);
+ answerNode.classList.toggle('correct',answerCorrect);answerNode.classList.toggle('incorrect',!answerCorrect);
+ const allCorrect=factorCorrect&&answerCorrect;
+ results.push({
+  ejercicio:index+1,
+  pregunta:e.q,
+  factores:e.factors.map((f,i)=>({
+   numerador:factorNodes[i].querySelector('.factor-num').value.trim(),
+   denominador:factorNodes[i].querySelector('.factor-den').value.trim(),
+   numeradorCorrecto:normaliseText(factorNodes[i].querySelector('.factor-num').value)===normaliseText(f.num),
+   denominadorCorrecto:normaliseText(factorNodes[i].querySelector('.factor-den').value)===normaliseText(f.den)
+  })),
+  resultado:answerNode.value.trim(),
+  resultadoCorrecto:answerCorrect,
+  correcto:allCorrect,
+  procedimiento:e.steps
+ });
+ done=true;
+ if(allCorrect){score++;$('feedback').className='feedback ok';$('feedback').textContent='¡Perfecto! Has completado correctamente el factor de conversión y el resultado.';}
+ else{$('feedback').className='feedback no';$('feedback').textContent='Hay algún dato incorrecto. Aquí tienes el procedimiento correcto para que puedas revisarlo.';}
+ $('score').textContent=`Aciertos: ${score}`;
+ allInputs.forEach(input=>input.disabled=true);
+ $('check').disabled=true;$('next').disabled=false;
+ showSolution(e);
+};
+$('next').onclick=()=>{
+ if(index<order.length-1){index++;render();}
+ else{
+  $('bar').style.width='100%';$('task').textContent='¡Has terminado!';
+  $('check').disabled=true;$('next').disabled=true;
+  $('feedback').className='feedback ok';$('feedback').textContent=`Resultado final: ${score} aciertos de ${order.length}.`;
+  $('solution').style.display='none';
+  $('completion-summary').textContent=`Has completado los ${order.length} ejercicios y has conseguido ${score} aciertos (${Math.round(score/order.length*100)} %). Comprueba que has escrito tu nombre y grupo y envía tus respuestas al profesor.`;
+  $('completion').style.display='block';
+ }
+};
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbytsItDxEZkALAbBXYSPRVX1j1jGeuqcm2Suq-li7OGbO15rx50k2kUTQQrgDsEF-E8bA/exec';
+$('send-results').onclick=()=>{
+ if(submitted)return;
+ const nombre=$('student-name').value.trim();
+ const grupo=$('student-group').value.trim();
+ if(!nombre||!grupo){
+  $('send-status').style.color='#9e2525';
+  $('send-status').textContent='Antes de enviar, completa tu nombre y tu grupo.';
+  if(!nombre)$('student-name').focus();else $('student-group').focus();
+  return;
+ }
+ const payload={
+  nombre,
+  grupo,
+  aciertos:score,
+  total:order.length,
+  porcentaje:Math.round(score/order.length*100),
+  respuestas:results
+ };
+ const form=document.createElement('form');
+ form.method='POST';
+ form.action=SCRIPT_URL;
+ form.target='submission-frame';
+ form.style.display='none';
+ const field=document.createElement('input');
+ field.type='hidden';field.name='payload';field.value=JSON.stringify(payload);
+ form.appendChild(field);document.body.appendChild(form);form.submit();form.remove();
+ submitted=true;
+ $('send-results').disabled=true;
+ $('send-status').style.color='#126b3c';
+ $('send-status').textContent='Envío realizado. ¡Gracias!';
+};
+$('restart').onclick=()=>{shuffle();index=0;score=0;results=[];submitted=false;$('send-results').disabled=false;$('send-status').textContent='';render()};
+shuffle();render();
+</script>
+</body>
+</html>
